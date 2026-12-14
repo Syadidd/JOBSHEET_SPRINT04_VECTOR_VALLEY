@@ -100,3 +100,54 @@ fn cross_product_has_orientation_and_is_orthogonal() {
     }
     approx(&cross_product_3d(a, a), &[0.; 3]);
 }
+#[test]
+fn transpose_of_a_product_reverses_the_order() {
+    // (AB)^T = B^T A^T, dan matriks identitas tidak mengubah hasil kali.
+    let a = Matrix::new(2, 3, vec![1., 2., 3., 4., 5., 6.]);
+    let b = Matrix::new(3, 2, vec![7., 8., 9., 10., 11., 12.]);
+    let left = a.multiply(&b).unwrap().transpose();
+    let right = b.transpose().multiply(&a.transpose()).unwrap();
+    assert_eq!((left.rows, left.cols), (2, 2));
+    approx(&left.data, &right.data);
+    approx(&left.data, &[58., 139., 64., 154.]);
+    let identity = Matrix::new(3, 3, vec![1., 0., 0., 0., 1., 0., 0., 0., 1.]);
+    approx(&a.multiply(&identity).unwrap().data, &a.data);
+    assert!(identity.multiply(&a).is_none());
+}
+#[test]
+fn determinant_follows_the_product_rule_and_triangular_shortcut() {
+    let a = Matrix::new(2, 2, vec![4., 7., 2., 6.]);
+    let b = Matrix::new(2, 2, vec![0., 1., 5., 3.]);
+    let ab = a.multiply(&b).unwrap();
+    approx(
+        &[ab.det_obe().unwrap()],
+        &[a.det_obe().unwrap() * b.det_obe().unwrap()],
+    );
+    approx(&[a.det_obe().unwrap()], &[10.]);
+    // Matriks segitiga atas: determinan = hasil kali diagonal.
+    let upper = Matrix::new(3, 3, vec![2., 5., 1., 0., 3., 4., 0., 0., -2.]);
+    approx(&[upper.det_obe().unwrap()], &[-12.]);
+    // Transpos tidak mengubah determinan.
+    approx(&[upper.transpose().det_obe().unwrap()], &[-12.]);
+}
+#[test]
+fn inverse_matches_the_closed_form_and_undoes_itself() {
+    // Invers 2x2 = (1/det) [[d, -b], [-c, a]].
+    let a = Matrix::new(2, 2, vec![4., 7., 2., 6.]);
+    let inv = a.inverse_gauss_jordan().unwrap();
+    approx(&inv.data, &[0.6, -0.7, -0.2, 0.4]);
+    // Invers dari invers adalah matriks semula.
+    approx(&inv.inverse_gauss_jordan().unwrap().data, &a.data);
+}
+#[test]
+fn cross_product_is_anticommutative_and_follows_the_right_hand_rule() {
+    approx(&cross_product_3d([1., 0., 0.], [0., 1., 0.]), &[0., 0., 1.]);
+    approx(&cross_product_3d([0., 1., 0.], [0., 0., 1.]), &[1., 0., 0.]);
+    approx(&cross_product_3d([0., 0., 1.], [1., 0., 0.]), &[0., 1., 0.]);
+    let a = [2., -1., 4.];
+    let b = [3., 5., -2.];
+    let ab = cross_product_3d(a, b);
+    let ba = cross_product_3d(b, a);
+    approx(&ab, &[-18., 16., 13.]);
+    approx(&ba, &[18., -16., -13.]);
+}
