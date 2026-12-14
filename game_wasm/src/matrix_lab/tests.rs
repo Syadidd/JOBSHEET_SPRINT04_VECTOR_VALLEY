@@ -47,17 +47,21 @@ fn inverse_satisfies_identity_using_independent_product() {
         .is_none());
 }
 #[test]
-fn rank_and_nullity_include_free_columns() {
-    for (a, expected) in [
-        (
-            Matrix::new(2, 4, vec![0., 1., 2., 0., 0., 0., 1., 3.]),
-            (2, 2),
-        ),
-        (Matrix::new(3, 2, vec![0.; 6]), (0, 2)),
-    ] {
-        assert_eq!(a.rank_and_nullity(), expected);
+fn rank_and_nullity_room4_dependent_rows_and_rank_nullity_theorem() {
+    let cases = [
+        (Matrix::new(2, 3, vec![1., 2., -1., 2., 4., -2.]), (1, 2)),
+        (Matrix::new(3, 3, vec![1., 2., 3., 2., 4., 6., 1., 0., 1.]), (2, 1)),
+        (Matrix::new(4, 2, vec![1., 0., 0., 1., 1., 1., 2., 3.]), (2, 0)),
+        (Matrix::new(2, 2, vec![1., 0., 0., 1.]), (2, 0)),
+    ];
+    for (a, expected) in cases {
+        let (rank, nullity) = a.rank_and_nullity();
+        assert_eq!((rank, nullity), expected);
+        assert_eq!(rank + nullity, a.cols);
+        assert_eq!(a.transpose().rank_and_nullity().0, rank); // rank A = rank Aᵀ
     }
 }
+
 #[test]
 fn nonhomogeneous_unique_infinite_inconsistent() {
     let a = Matrix::new(3, 2, vec![0., 1., 1., 2., 2., 0.]);

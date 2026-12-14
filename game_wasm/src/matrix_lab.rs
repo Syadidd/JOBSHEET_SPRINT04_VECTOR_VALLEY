@@ -154,7 +154,41 @@ impl Matrix {
         Some(inv)
     }
     pub fn rank_and_nullity(&self) -> (usize, usize) {
-        todo!("Tentukan rank dan dimensi kernel.")
+        // Rank = jumlah kolom pivot setelah eliminasi baris; nulitas = kolom - rank.
+        let (rows, cols) = (self.rows, self.cols);
+        let mut a = self.data.clone();
+        let mut rank = 0;
+        for c in 0..cols {
+            if rank >= rows {
+                break;
+            }
+            // Pivot parsial: baris dengan nilai mutlak terbesar pada kolom ini.
+            let mut best = rank;
+            for i in (rank + 1)..rows {
+                if a[i * cols + c].abs() > a[best * cols + c].abs() {
+                    best = i;
+                }
+            }
+            if a[best * cols + c].abs() <= EPS {
+                continue; // kolom bebas: tidak ada pivot
+            }
+            if best != rank {
+                for j in 0..cols {
+                    a.swap(best * cols + j, rank * cols + j);
+                }
+            }
+            let p = a[rank * cols + c];
+            for i in (rank + 1)..rows {
+                let f = a[i * cols + c] / p;
+                if f != 0.0 {
+                    for j in c..cols {
+                        a[i * cols + j] -= f * a[rank * cols + j];
+                    }
+                }
+            }
+            rank += 1;
+        }
+        (rank, cols - rank)
     }
 }
 
