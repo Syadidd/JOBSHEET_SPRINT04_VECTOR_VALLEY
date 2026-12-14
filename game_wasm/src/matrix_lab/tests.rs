@@ -151,3 +151,39 @@ fn cross_product_is_anticommutative_and_follows_the_right_hand_rule() {
     approx(&ab, &[-18., 16., 13.]);
     approx(&ba, &[18., -16., -13.]);
 }
+
+#[test]
+fn p2_row_swap_needed_and_panel_b2_systems() {
+    let s = Matrix::new(2, 2, vec![0., 1., 1., 0.]);
+    let NonHomogenSolution::Unique(x) = solve_spl_non_homogen(&s, &[3., 2.]) else {
+        panic!("expected unique")
+    };
+    approx(&x, &[2., 3.]);
+    let a = Matrix::new(2, 2, vec![1., 2., 2., -1.]);
+    let NonHomogenSolution::Unique(x) = solve_spl_non_homogen(&a, &[0., 5.]) else {
+        panic!("expected unique")
+    };
+    approx(&x, &[2., -1.]);
+    let b = Matrix::new(2, 2, vec![1., 2., 2., 4.]);
+    assert_eq!(solve_spl_non_homogen(&b, &[3., 6.]), NonHomogenSolution::Infinite);
+    assert_eq!(solve_spl_non_homogen(&b, &[3., 7.]), NonHomogenSolution::Inconsistent);
+}
+#[test]
+fn p2_homogeneous_zero_matrix_and_middle_free_column() {
+    let HomogenSolution::NonTrivial(v) = solve_spl_homogen(&Matrix::new(2, 2, vec![0.; 4])) else {
+        panic!("expected kernel vector")
+    };
+    assert!(v.iter().any(|x| x.abs() > EPS));
+    let a = Matrix::new(2, 3, vec![1., 0., 3., 0., 0., 1.]);
+    let HomogenSolution::NonTrivial(v) = solve_spl_homogen(&a) else {
+        panic!("expected kernel vector")
+    };
+    assert_eq!(v.len(), 3);
+    assert!(v.iter().any(|x| x.abs() > EPS));
+    approx(&[v[0] + 3. * v[2], v[2]], &[0., 0.]);
+    let b = Matrix::new(2, 2, vec![1., 2., 2., 4.]);
+    let HomogenSolution::NonTrivial(w) = solve_spl_homogen(&b) else {
+        panic!("expected kernel vector")
+    };
+    approx(&[w[0] + 2. * w[1]], &[0.]);
+}
