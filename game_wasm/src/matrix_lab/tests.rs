@@ -132,7 +132,7 @@ fn determinant_follows_the_product_rule_and_triangular_shortcut() {
 }
 #[test]
 fn inverse_matches_the_closed_form_and_undoes_itself() {
-    // Invers 2x2 = (1/det) [[d, -b], [-c, a]].
+    // Invers 2x2 = (1/det) [[d, , [-c, a]].
     let a = Matrix::new(2, 2, vec![4., 7., 2., 6.]);
     let inv = a.inverse_gauss_jordan().unwrap();
     approx(&inv.data, &[0.6, -0.7, -0.2, 0.4]);
